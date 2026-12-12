@@ -1,0 +1,35 @@
+/* Maze Muncher by PewPlay */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--pp-bg);
+  color: var(--pp-text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#app { position: relative; width: 100%; height: 100%; }
+#game { display: block; width: 100%; height: 100%; touch-action: none; }
+
+.topbar {
+  position: absolute;
+  top: calc(16px + env(safe-area-inset-top));     /* lontano dall'angolo arrotondato del telefono */
+  right: calc(24px + env(safe-area-inset-right));
+  display: flex;
+  gap: 8px;
+  z-index: 4;
+}
+#overlay { z-index: 6; }
+
+/* una sola scheda: schermata iniziale stretta e centrata */
+@media (min-width: 561px) {
+  .pp-start-inner { width: min(480px, 100%); }
+  .pp-modes { grid-template-columns: 1fr; }
+}
