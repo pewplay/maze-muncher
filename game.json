@@ -3,7 +3,7 @@
   "title": "Maze Muncher",
   "description": "Munch every seed in the maze, dodge four prowlers and grab a star to chase them back to their den. Free maze game in your browser.",
   "about": "Maze Muncher is an original maze chase from PewPlay. You are the Muncher, a round green critter with a big appetite, and every corridor is lined with seeds. Clear them all to finish the round, while four prowlers roam the maze looking for you.\n\nEach prowler has its own habit: Plum follows you everywhere, Cobalt tries to get ahead of you, Moss keeps its distance when you come close, and Cocoa wanders where it likes. Grab one of the gold stars and the prowlers get dizzy for a few seconds: catch them for growing bonus points and send them back to their den. A blue gem appears twice a round for extra score.\n\nThere are three mazes, and every new round is a little faster. Pick Relaxed, Normal or Fast before you start, play with the keyboard, swipes or the on-screen pad, and try to beat your best score. You get an extra life every 10,000 points.",
-  "howToPlay": "Steer the Muncher through the maze and eat every seed to clear the round. Avoid the four prowlers: if one touches you, you lose a life. Eat a gold star to make them dizzy for a few seconds and catch them for bonus points. You can choose the next turn before you reach a corner, and the side tunnels take you to the other edge of the maze. The game ends when all your lives are gone.",
+  "howToPlay": "Steer the Muncher through the maze and eat every seed to clear the round. Avoid the four prowlers: if one touches you, you lose a life. Eat a gold star to make them dizzy for a few seconds and catch them for bonus points. You can choose the next turn before you reach a corner, and the side tunnels take you to the other edge of the maze. The game ends when all your lives are gone. Press Esc or P to pause; a screen reader announces stars, catches, lives and the final score.",
   "controls": [
     {
       "input": "Arrow keys / W A S D",
@@ -20,6 +20,10 @@
     {
       "input": "Esc / P",
       "action": "Pause"
+    },
+    {
+      "input": "M",
+      "action": "Sound on or off"
     }
   ],
   "tips": [

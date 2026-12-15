@@ -125,6 +125,9 @@
   const ovPrimary = $('ov-primary'), ovSecondary = $('ov-secondary');
   const btnPause = $('btn-pause'), btnSound = $('btn-sound');
   const segBtns = Array.from(document.querySelectorAll('.seg-btn'));
+  const announcer = $('announcer');
+  const reducedMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  function announce(msg) { if (announcer) announcer.textContent = msg; }
 
   // ── stato ─────────────────────────────────────────
   let W = 0, H = 0, dpr = 1;
@@ -136,7 +139,7 @@
   let grid = null, seedsLeft = 0, seedsEaten = 0, level = 1, score = 0, lives = 3, nextLife = EXTRA_LIFE;
   let player = null, prowlers = [], gem = null, popups = [], puffs = [];
   let timer = 0, dizzyT = 0, dizzyChain = 0, phaseT = 0, time = 0, munchFlip = false;
-  let ovActions = {};
+  let ovActions = {}, ovShownAt = 0, frozen = false;
   let touchMode = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
 
   // ── suoni (generati) ──────────────────────────────
@@ -248,7 +251,7 @@
       grid[p.y][wrapX(p.x)] = ' ';
       seedsLeft--; seedsEaten++;
       if (c === '.') { addScore(10); sfx.munch(); }
-      else { addScore(50); startDizzy(); }
+      else { addScore(50); startDizzy(); announce('Star! The prowlers are dizzy: catch them for bonus points.'); }
       if (seedsEaten === 50 || seedsEaten === 120) gem = { t: 9, value: 300 + 200 * Math.min(level, 6) };
       if (seedsLeft <= 0) levelClear();
     }
@@ -279,7 +282,7 @@
 
   function addScore(n) {
     score += n;
-    if (score >= nextLife) { nextLife += EXTRA_LIFE; lives = Math.min(lives + 1, 6); sfx.life(); popup(player.x, player.y - 1, 'Extra life'); }
+    if (score >= nextLife) { nextLife += EXTRA_LIFE; lives = Math.min(lives + 1, 6); sfx.life(); popup(player.x, player.y - 1, 'Extra life'); announce('Extra life! You have ' + lives + ' lives.'); }
   }
   function popup(x, y, text) { popups.push({ x, y, text, t: 1 }); }
   function startDizzy() {
@@ -291,16 +294,18 @@
 
   // ── partita ───────────────────────────────────────
   function startGame() {
+    frozen = false;
     level = 1; score = 0; lives = 3; nextLife = EXTRA_LIFE; popups = [];
+    announce('Round 1. Eat every seed and avoid the four prowlers.');
     loadLevel(level);
     resetActors();
     ready();
     hideOverlay();
   }
   function ready() { state = 'ready'; timer = 1.6; }
-  function levelClear() { state = 'clear'; timer = 1.8; sfx.clear(); }
-  function nextLevel() { level++; loadLevel(level); resetActors(); popups = []; ready(); }
-  function die() { state = 'dying'; timer = 1.4; sfx.die(); }
+  function levelClear() { state = 'clear'; timer = 1.8; sfx.clear(); announce('Round ' + level + ' clear! Score ' + score + '.'); }
+  function nextLevel() { level++; loadLevel(level); resetActors(); popups = []; ready(); announce('Round ' + level + '.'); }
+  function die() { state = 'dying'; timer = 1.4; sfx.die(); announce(lives > 1 ? 'Caught! ' + (lives - 1) + (lives - 1 === 1 ? ' life' : ' lives') + ' left.' : 'Caught!'); }
   function afterDeath() {
     lives--;
     if (lives <= 0) return gameOver();
@@ -312,11 +317,13 @@
     const rec = score > best;
     if (rec) { best = score; store.set('best', best); }
     sfx.over();
+    announce('Game over. Score ' + score + '. Reached round ' + level + '.');
     showActions('Game over', 'Score ' + score + (rec && score > 0 ? ' · new best!' : ' · Best ' + best) + '\nReached round ' + level + ' · ' + SPEEDS[speedLv],
       'Play again', startGame, 'Main menu', openMenu);
   }
 
   function update(dt) {
+    if (frozen) return;
     time += dt;
     for (const q of popups) { q.t -= dt * 0.8; q.y -= dt * 0.8; }
     popups = popups.filter(q => q.t > 0);
@@ -367,7 +374,7 @@
         if (g.mode === 'dizzy') {
           dizzyChain++;
           const pts = 200 * Math.pow(2, Math.min(dizzyChain - 1, 3));
-          addScore(pts); popup(g.x, g.y, '+' + pts); sfx.catchIt(dizzyChain);
+          addScore(pts); popup(g.x, g.y, '+' + pts); sfx.catchIt(dizzyChain); announce('Caught ' + g.name + ' for ' + pts + ' points.');
           puffs.push({ x: g.x, y: g.y, c: COL.prowl[g.i], t: 1 });
           g.mode = 'den'; g.x = 9; g.y = 9; g.dir = [0, -1]; g.release = 2.5;
         } else { die(); return; }
@@ -375,7 +382,7 @@
     }
     if (gem) {
       gem.t -= dt;
-      if (Math.hypot(player.x - GEM.x, player.y - GEM.y) < 0.6) { addScore(gem.value); popup(GEM.x, GEM.y, '+' + gem.value); sfx.gem(); gem = null; }
+      if (Math.hypot(player.x - GEM.x, player.y - GEM.y) < 0.6) { addScore(gem.value); popup(GEM.x, GEM.y, '+' + gem.value); sfx.gem(); announce('Gem! +' + gem.value + ' points.'); gem = null; }
       else if (gem.t <= 0) gem = null;
     }
   }
@@ -474,7 +481,7 @@
     for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
       if (grid[y][x] === '.') { ctx.beginPath(); ctx.arc(px(x), py(y), Math.max(1.6, c * 0.1), 0, Math.PI * 2); ctx.fill(); }
     }
-    const pulse = 1 + Math.sin(time * 6) * 0.1;
+    const pulse = reducedMotion ? 1 : 1 + Math.sin(time * 6) * 0.1;
     for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) if (grid[y][x] === 'o') star(px(x), py(y), c * 0.36 * pulse, COL.star);
   }
   function star(x, y, r, color) {
@@ -486,7 +493,7 @@
     ctx.closePath(); ctx.fill();
   }
   function drawGem() {
-    if (!gem || (gem.t < 2 && Math.sin(time * 16) < 0)) return;
+    if (!gem || (!reducedMotion && gem.t < 2 && Math.sin(time * 16) < 0)) return;
     const x = px(GEM.x), y = py(GEM.y), r = view.cell * 0.38;
     ctx.fillStyle = COL.gem; ctx.beginPath();
     ctx.moveTo(x, y - r); ctx.lineTo(x + r * 0.8, y - r * 0.2); ctx.lineTo(x, y + r); ctx.lineTo(x - r * 0.8, y - r * 0.2); ctx.closePath(); ctx.fill();
@@ -518,7 +525,7 @@
     const x = px(g.x), y = py(g.y) + (g.mode === 'den' ? Math.sin(g.bob) * c * 0.12 : 0);
     let body = COL.prowl[g.i];
     const dizzy = g.mode === 'dizzy';
-    if (dizzy) body = dizzyT < 2 && Math.sin(time * 14) > 0 ? COL.dizzyFlash : COL.dizzy;
+    if (dizzy) body = !reducedMotion && dizzyT < 2 && Math.sin(time * 14) > 0 ? COL.dizzyFlash : COL.dizzy;
     ctx.fillStyle = body;
     // corpo: cupola sopra e base dritta, due cornini
     ctx.beginPath();
@@ -556,7 +563,7 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.fillStyle = COL.bg; ctx.fillRect(0, 0, W, H);
     if (!grid) { loadLevel(1); resetActors(); }
-    const flash = state === 'clear' && Math.sin(time * 18) > 0;
+    const flash = !reducedMotion && state === 'clear' && Math.sin(time * 18) > 0;
     drawMaze(flash);
     if (state === 'menu') return;
     drawGem();
@@ -645,6 +652,7 @@
   // ── input ─────────────────────────────────────────
   function steer(d) {
     if (!player || state === 'menu' || state === 'over' || state === 'paused') return;
+    frozen = false;
     player.want = d.slice();
     if (opposite(d, player.dir)) player.dir = d.slice();
   }
@@ -689,6 +697,7 @@
   };
   document.addEventListener('keydown', e => {
     const onButton = e.target && e.target.tagName === 'BUTTON';
+    if (e.code === 'KeyM' && !e.repeat) { setSound(!soundOn); return; }
     if ((e.code === 'Escape' || e.code === 'KeyP') && !e.repeat) {
       e.preventDefault();
       if (state === 'paused') resume(); else pause();
@@ -696,13 +705,45 @@
     }
     if (!startEl.classList.contains('hidden')) return;   // schermata iniziale: tastiera ai pulsanti
     if (!overlay.classList.contains('hidden')) {
-      if ((e.code === 'Enter' || e.code === 'Space') && !onButton) { e.preventDefault(); ovActions.primary && ovActions.primary(); }
+      if ((e.code === 'Enter' || e.code === 'Space') && !onButton) { e.preventDefault(); if (performance.now() - ovShownAt >= 700) ovActions.primary && ovActions.primary(); }
       return;
     }
     if (KEYDIR[e.code] || e.code === 'Space') e.preventDefault();
     if (onButton) e.target.blur();
     if (KEYDIR[e.code]) steer(KEYDIR[e.code]);
   });
+
+  // scene fisse per gli screenshot della ricetta: posizioni vere sul labirinto,
+  // partita congelata finche non si sterza; non toccano i salvataggi
+  function arrange(n) {
+    hideOverlay();
+    level = n === 3 ? 2 : 1; score = [0, 1240, 2860, 1730][n] || 0; lives = 3; nextLife = EXTRA_LIFE; popups = [];
+    loadLevel(level); resetActors();
+    const put = (e, x, y, dir, mode) => { e.x = x; e.y = y; e.dir = dir.slice(); if (mode) e.mode = mode; };
+    if (n === 1) {
+      put(player, 9, 15, [-1, 0]); player.face = [-1, 0]; player.chomp = 1.2;
+      put(prowlers[0], 9, 7, [-1, 0], 'roam'); put(prowlers[1], 3, 5, [1, 0], 'roam');
+      put(prowlers[2], 15, 5, [-1, 0], 'roam'); put(prowlers[3], 9, 9, [0, -1], 'den');
+      for (let x = 5; x <= 9; x++) if (grid[15][x] === '.') { grid[15][x] = ' '; seedsLeft--; }
+    } else if (n === 2) {
+      put(player, 5, 13, [1, 0]); player.face = [1, 0]; player.chomp = 0.6;
+      put(prowlers[0], 9, 19, [-1, 0], 'dizzy'); put(prowlers[1], 13, 13, [-1, 0], 'dizzy');
+      put(prowlers[2], 3, 17, [1, 0], 'dizzy'); put(prowlers[3], 15, 17, [-1, 0], 'dizzy');
+      dizzyT = 5; gem = { t: 9, value: 500 };
+      for (let x = 1; x <= 5; x++) if (grid[13][x] === '.') { grid[13][x] = ' '; seedsLeft--; }
+    } else if (n === 3) {
+      put(player, 9, 13, [0, -1]); player.face = [0, -1]; player.chomp = 1.0;
+      put(prowlers[0], 5, 9, [1, 0], 'roam'); put(prowlers[1], 13, 9, [-1, 0], 'roam');
+      put(prowlers[2], 9, 5, [0, 1], 'roam'); put(prowlers[3], 9, 17, [0, -1], 'roam');
+    }
+    state = 'playing'; frozen = true;
+  }
+  window.__mazeMuncher = {
+    arrange,
+    snapshot: () => ({ state, score, lives, level, seedsLeft, frozen,
+      player: player ? { x: player.x, y: player.y } : null,
+      prowlers: prowlers.map(g => ({ name: g.name, mode: g.mode, x: g.x, y: g.y })) }),
+  };
 
   // ── schermate ─────────────────────────────────────
   function paintSpeed() {
@@ -725,7 +766,9 @@
     ovSecondary.textContent = secondary || '';
     ovSecondary.classList.toggle('hidden', !secondary);
     ovActions = { primary: onPrimary, secondary: onSecondary };
+    ovShownAt = performance.now();
     overlay.classList.remove('hidden');
+    setTimeout(() => { if (!overlay.classList.contains('hidden')) ovPrimary.focus({ preventScroll: true }); }, 30);
   }
   function hideOverlay() { overlay.classList.add('hidden'); startEl.classList.add('hidden'); }
   function pause() {
@@ -733,6 +776,7 @@
     resumeTo = state;
     state = 'paused';
     padId = null; padDir = null; swipe = null;
+    announce('Paused. Score ' + score + ', round ' + level + '.');
     showActions('Paused', 'Score ' + score + ' · Round ' + level + ' · ' + lives + (lives === 1 ? ' life' : ' lives'), 'Resume', resume, 'Main menu', openMenu);
   }
   function resume() {
@@ -749,7 +793,7 @@
   function press(btn, fn) { btn.addEventListener('click', e => { audio(); sfx.click(); btn.blur(); fn(e); }); }
   segBtns.forEach(b => press(b, () => { speedLv = Number(b.dataset.level); store.set('speed', speedLv); paintSpeed(); }));
   press($('btn-play'), startGame);
-  press(ovPrimary, () => ovActions.primary && ovActions.primary());
+  press(ovPrimary, () => { if (performance.now() - ovShownAt < 700) return; ovActions.primary && ovActions.primary(); });
   press(ovSecondary, () => ovActions.secondary && ovActions.secondary());
   press(btnPause, () => { if (state === 'paused') resume(); else pause(); });
   press(btnSound, () => setSound(!soundOn));
@@ -757,7 +801,7 @@
 
   document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
   window.addEventListener('resize', resize);
-  window.addEventListener('blur', () => { padId = null; padDir = null; });
+  window.addEventListener('blur', () => { padId = null; padDir = null; pause(); });
 
   // ── ciclo ─────────────────────────────────────────
   let last = performance.now();
