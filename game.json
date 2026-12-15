@@ -1,75 +1,64 @@
 {
   "$schema": "https://raw.githubusercontent.com/pewplay/pewplay/main/schema/game.schema.json",
-  "title": "Pac-Man",
-  "description": "Eat every dot and dodge four ghosts in a faithful remake of Pac-Man, with Ms. Pac-Man and random Cookie-Man mazes. Free in your browser.",
-  "about": "This Pac-Man is an accurate remake of the 1980 arcade classic, rebuilt from research into how the original machine really works. The ghosts follow their authentic personalities: Blinky chases you directly, Pinky tries to cut you off, and Inky and Clyde keep you guessing.\n\nFrom the title screen you can choose three games. Pac-Man uses the famous original maze, Ms. Pac-Man brings her colorful mazes, and Cookie-Man generates brand new random mazes as you advance. Each game also offers a Turbo mode, a Practice mode where you can pick a level, slow down time and rewind, the classic cutscenes, and a Learn screen that introduces the ghosts and fruit.\n\nIt is perfect for retro fans who want the real arcade feel, and for newcomers who want a place to practice before chasing a high score.",
-  "howToPlay": "Pick Pac-Man, Ms. Pac-Man or Cookie-Man on the title screen, then choose Play. Guide your hero through the maze and eat every dot to clear the level. Avoid the four ghosts, or eat a flashing power pellet to turn them blue and chase them for bonus points. Grab the fruit when it appears for extra score. You lose a life when a ghost catches you, earn an extra life at 10,000 points, and the game ends when all lives are gone. On a keyboard use the arrow keys; on a phone or tablet swipe anywhere or use the on-screen D-pad.",
+  "title": "Maze Muncher",
+  "description": "Munch every seed in the maze, dodge four prowlers and grab a star to chase them back to their den. Free maze game in your browser.",
+  "about": "Maze Muncher is an original maze chase from PewPlay. You are the Muncher, a round green critter with a big appetite, and every corridor is lined with seeds. Clear them all to finish the round, while four prowlers roam the maze looking for you.\n\nEach prowler has its own habit: Plum follows you everywhere, Cobalt tries to get ahead of you, Moss keeps its distance when you come close, and Cocoa wanders where it likes. Grab one of the gold stars and the prowlers get dizzy for a few seconds: catch them for growing bonus points and send them back to their den. A blue gem appears twice a round for extra score.\n\nThere are three mazes, and every new round is a little faster. Pick Relaxed, Normal or Fast before you start, play with the keyboard, swipes or the on-screen pad, and try to beat your best score. You get an extra life every 10,000 points.",
+  "howToPlay": "Steer the Muncher through the maze and eat every seed to clear the round. Avoid the four prowlers: if one touches you, you lose a life. Eat a gold star to make them dizzy for a few seconds and catch them for bonus points. You can choose the next turn before you reach a corner, and the side tunnels take you to the other edge of the maze. The game ends when all your lives are gone. Press Esc or P to pause; a screen reader announces stars, catches, lives and the final score.",
   "controls": [
     {
-      "input": "Arrow keys",
-      "action": "Move Pac-Man and navigate menus"
+      "input": "Arrow keys / W A S D",
+      "action": "Steer the Muncher"
     },
     {
-      "input": "Enter",
-      "action": "Select a menu option"
+      "input": "On-screen pad",
+      "action": "Steer on phones and tablets"
     },
     {
-      "input": "Esc",
-      "action": "Pause and open the in-game menu / go back"
+      "input": "Swipe",
+      "action": "Steer on touch screens"
+    },
+    {
+      "input": "Esc / P",
+      "action": "Pause"
     },
     {
       "input": "M",
-      "action": "Turn sound on or off"
-    },
-    {
-      "input": "Mouse click / Tap",
-      "action": "Choose menu options and buttons"
-    },
-    {
-      "input": "Swipe or on-screen D-pad",
-      "action": "Move Pac-Man on touch screens (the turn is queued until the next corner)"
-    },
-    {
-      "input": "Pause button",
-      "action": "Open the in-game menu on touch screens"
-    },
-    {
-      "input": "Shift / 1 / 2",
-      "action": "Practice mode: rewind, slow motion (also available as on-screen buttons)"
+      "action": "Sound on or off"
     }
   ],
   "tips": [
-    "Press, swipe or tap the D-pad toward the next direction just before a corner: the turn is remembered, so Pac-Man takes it without slowing down.",
-    "Save the power pellets until ghosts are close, then eat as many blue ghosts as you can for up to 1600 points each.",
-    "Pac-Man moves slightly faster through empty corridors than when eating dots, so clear paths are good escape routes.",
-    "Use Practice mode to pick a later level and study how the ghosts behave before playing for real."
+    "Press the next direction early: the Muncher turns as soon as the corridor opens.",
+    "Save the stars for when the prowlers are close, then turn around and chase them.",
+    "Catching several dizzy prowlers in a row doubles the bonus each time.",
+    "Use the side tunnels to escape: prowlers slow down inside them.",
+    "Cobalt aims at the spot in front of you, so a quick turn can throw it off."
   ],
   "faq": [
     {
-      "question": "Is Pac-Man free to play?",
-      "answer": "Yes. It is completely free and runs in your browser with no download or sign-up."
+      "question": "Is Maze Muncher free to play?",
+      "answer": "Yes. Maze Muncher is completely free and runs in your browser, with no download or sign-up."
     },
     {
-      "question": "Can I play on a phone or tablet?",
-      "answer": "Yes. The maze fills the screen in portrait or landscape, with an on-screen D-pad placed outside the maze. You can also swipe anywhere to steer, and tap the menus and the pause button."
+      "question": "Can I play Maze Muncher on my phone?",
+      "answer": "Yes. On phones and tablets an on-screen direction pad appears under the maze, or beside it when you hold the phone sideways. You can also swipe."
     },
     {
-      "question": "What is the difference between Pac-Man, Ms. Pac-Man and Cookie-Man?",
-      "answer": "They share the same rules but use different mazes: the original Pac-Man maze, the Ms. Pac-Man mazes, or randomly generated mazes in Cookie-Man. Your high score is saved in your browser for each game."
+      "question": "What does the speed setting change?",
+      "answer": "Relaxed, Normal and Fast set how quickly the prowlers move and how long they stay dizzy. Every new round is a little faster than the last one."
     },
     {
-      "question": "Is my high score saved?",
-      "answer": "Yes. The best score for each game and speed is saved in your browser, so it is still there next time you play on the same device."
+      "question": "How do I get extra lives?",
+      "answer": "You start with three lives and earn one more every 10,000 points."
     }
   ],
   "category": "Arcade",
   "tags": [
-    "pac-man",
-    "ms pac-man",
     "maze",
-    "ghosts",
+    "arcade",
+    "chase",
     "retro",
-    "arcade classic"
+    "single player",
+    "casual"
   ],
   "author": "PewPlay",
   "playMode": "SinglePlayer",
@@ -79,19 +68,5 @@
     "screenshots/1.png",
     "screenshots/2.png",
     "screenshots/3.png"
-  ],
-  "exclude": [
-    "/doc",
-    "/promo",
-    "/shots",
-    "/mapgen",
-    "/randturn",
-    "/fruit",
-    "/src",
-    "/sprites",
-    "/sounds/original",
-    "/font/index.htm",
-    "/font/PressStart2P.ttf",
-    "/icon/index.htm"
   ]
 }
