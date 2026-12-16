@@ -2,6 +2,9 @@
 // Munch every seed in the maze while four prowlers hunt you. A star makes them dizzy for a few
 // seconds: catch them and they are sent back to their den. Three mazes that speed up each round.
 // Plain script (no modules): works by opening index.html directly.
+// Rifacimento: hedge-garden identity, zero bars (mode top-left, big scoreboard
+// top-centre, red fullscreen top-right also in menu), floating joystick on
+// touch (no direction pad, no arrows), desktop without touch controls.
 (function () {
   'use strict';
 
@@ -90,16 +93,20 @@
   // colori che cambiano con il tema del sito (chiaro / scuro)
   const THEMES = {
     dark: {
-      bg: '#0a0a0f', wall: '#2c2858', floor: '#13131d', seed: '#d9d6f5', star: '#ffc23d', door: '#8e8ea3',
-      hero: '#19c4a2', mouth: '#0b3b33', text: '#f2f2f7', muted: '#a1a1b3', pill: '#1c1c27', pillBorder: '#2c2c3a',
-      prowl: ['#9b6bff', '#4f8ef7', '#55b04a', '#c08a55'], dizzy: '#7f8bb8', dizzyFlash: '#e8e8f2', gem: '#46b4f0',
-      padBg: '#1c1c27', padBorder: '#2c2c3a', padArrow: '#a1a1b3',
+      bg: '#16281c', bg2: '#0f2015', wall: '#245134', wallLeaf: '#2f6b42', floor: '#e9dcba',
+      seed: '#a8742a', star: '#ffc23d', door: '#a9744f',
+      hero: '#19c4a2', mouth: '#0b3b33', text: '#f3ecd8', muted: '#b3bfa4',
+      pill: '#14261a', pillBorder: 'rgba(243,236,216,.35)',
+      prowl: ['#9b6bff', '#4f8ef7', '#7bc96a', '#d29a63'], dizzy: '#7f8bb8', dizzyFlash: '#e8e8f2', gem: '#46b4f0',
+      hill: '#1c3a26', tree: '#265236', trunk: '#5d4230', flower1: '#e8a13a', flower2: '#e96ab0', stone: '#8a9678',
     },
     light: {
-      bg: '#f7f7fa', wall: '#dcd6f7', floor: '#ffffff', seed: '#5b55a0', star: '#d18f00', door: '#6e6e82',
-      hero: '#0f9e84', mouth: '#0b3b33', text: '#161622', muted: '#5f5f73', pill: '#ffffff', pillBorder: '#e2e1e8',
-      prowl: ['#7c4ddb', '#2f6fe0', '#3f8a35', '#9a6a3a'], dizzy: '#6a74a0', dizzyFlash: '#c3c7de', gem: '#1f8fd0',
-      padBg: '#ffffff', padBorder: '#dcdbe5', padArrow: '#5f5f73',
+      bg: '#f7efdb', bg2: '#dfe9c4', wall: '#2e6b3e', wallLeaf: '#3f8a52', floor: '#fdf6df',
+      seed: '#b07a2a', star: '#d18f00', door: '#a9744f',
+      hero: '#0f9e84', mouth: '#0b3b33', text: '#22331f', muted: '#68755e',
+      pill: '#fffbf0', pillBorder: 'rgba(34,51,31,.3)',
+      prowl: ['#7c4ddb', '#2f6fe0', '#4c9a3f', '#9a6a3a'], dizzy: '#6a74a0', dizzyFlash: '#c3c7de', gem: '#1f8fd0',
+      hill: '#b9d19a', tree: '#4c8a5a', trunk: '#8a6242', flower1: '#e4572e', flower2: '#e96ab0', stone: '#c9bd9d',
     },
   };
   let COL = THEMES.dark;
@@ -123,7 +130,10 @@
   const overlay = $('overlay'), ovTitle = $('ov-title'), ovText = $('ov-text');
   const startEl = $('start'), recordEl = $('record');
   const ovPrimary = $('ov-primary'), ovSecondary = $('ov-secondary');
-  const btnPause = $('btn-pause'), btnSound = $('btn-sound');
+  const btnPause = $('btn-pause'), btnSound = $('btn-sound'), btnFs = $('btn-fullscreen');
+  const hudMode = $('hud-mode'), hudModeName = $('hud-mode-name'), hudModeSub = $('hud-mode-sub');
+  const scoreEl = $('scoreboard'), sbScore = $('sb-score'), sbLives = $('sb-lives');
+  const stickEl = $('stick'), stickKnob = $('stick-knob');
   const segBtns = Array.from(document.querySelectorAll('.seg-btn'));
   const announcer = $('announcer');
   const reducedMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -388,11 +398,11 @@
   }
 
   // ── disposizione ──────────────────────────────────
-  // Margini dal bordo: campo a ≥16 px, barra in alto a 24 px dai lati e 16 dall'alto, croce
-  // direzionale a ≥24 px dai lati e ≥26 dal fondo con 14 px dal campo. Più la zona sicura.
-  const EDGE = 16, HEAD_X = 24, HEAD_Y = 16, BTN_W = 96, BTN_H = 44, CTRL_SIDE = 24, CTRL_BOTTOM = 26, GAP = 14;
+  // Zero barre: HUD in alto (modalità a sinistra, punteggio grande al centro,
+  // pulsanti a destra), labirinto sotto, giardino intorno a riempire la scena.
+  // Il joystick è flottante (compare sotto il dito): non riserva spazio.
   let SAFE = { t: 0, r: 0, b: 0, l: 0 };
-  let view = { cell: 20, x: 0, y: 0, side: false, pad: null };
+  let view = { cell: 20, x: 0, y: 0 };
   function readSafe() {
     const d = document.createElement('div');
     d.style.cssText = 'position:fixed;left:0;top:0;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)';
@@ -407,42 +417,19 @@
     canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
     readSafe();
     layout();
+    parkStick();
   }
-  function hudWidth() {
-    ctx.font = '800 18px system-ui, sans-serif';
-    return Math.max(ctx.measureText('000000').width, 6 * 16, 80);
+  function hudTop() {
+    // spazio riservato all'HUD in alto: due righe in verticale sul telefono
+    if (W <= 640) return SAFE.t + 66 + 62 + 12;
+    if (H <= 520) return SAFE.t + 18 + 52 + 8;
+    return SAFE.t + 18 + 74 + 10;
   }
-  // prova le disposizioni possibili (barra in alto / colonna a sinistra, croce sotto o di lato)
-  // e tiene quella con il campo più grande; a parità, quella con la croce più grande
   function layout() {
-    const S = SAFE;
-    const radii = touchMode ? [76, 68, 60, 52, 46] : [0];
-    const left = S.l + EDGE, right = W - S.r - EDGE, bottom = H - S.b - EDGE;
-    const headH = S.t + HEAD_Y + BTN_H + 8;
-    let bestV = null;
-    const consider = v => { if (v.cell > 4 && (!bestV || v.cell + (v.pad ? v.pad.r : 0) * 1e-4 > bestV.cell + (bestV.pad ? bestV.pad.r : 0) * 1e-4 + 0.05)) bestV = v; };
-    for (const R of radii) {
-      // A: barra in alto, campo sotto, croce sotto al centro
-      const fb = R ? H - S.b - CTRL_BOTTOM - 2 * R - GAP : bottom;
-      const c = Math.min((right - left) / COLS, (fb - headH) / ROWS);
-      const fw = c * COLS, fh = c * ROWS;
-      const v = { cell: c, x: (W - fw) / 2, y: headH + (fb - headH - fh) / 2, side: false, pad: null };
-      if (R) v.pad = { x: W / 2, y: H - S.b - CTRL_BOTTOM - R, r: R };
-      consider(v);
-      // B: campo a tutta altezza, punteggio e croce in una colonna a sinistra, pulsanti a destra
-      const hudBottom = S.t + HEAD_Y + 74;
-      const padY = H - S.b - CTRL_BOTTOM - R;
-      if (R && padY - R < hudBottom + 10) continue;
-      const lc = Math.max(S.l + HEAD_X + hudWidth() + 14, R ? S.l + CTRL_SIDE + 2 * R + GAP : 0);
-      const rc = S.r + HEAD_X + BTN_W + 14;
-      const top = S.t + EDGE;
-      const c2 = Math.min((W - lc - rc) / COLS, (bottom - top) / ROWS);
-      const fw2 = c2 * COLS, fh2 = c2 * ROWS;
-      const v2 = { cell: c2, x: clamp((W - fw2) / 2, lc, W - rc - fw2), y: top + (bottom - top - fh2) / 2, side: true, pad: null };
-      if (R) v2.pad = { x: S.l + CTRL_SIDE + R, y: padY, r: R };
-      consider(v2);
-    }
-    view = bestV || { cell: 10, x: 0, y: 0, side: false, pad: null };
+    const top = hudTop(), bottom = H - SAFE.b - 16;
+    const left = SAFE.l + 16, right = W - SAFE.r - 16;
+    const c = Math.max(6, Math.min((right - left) / COLS, (bottom - top) / ROWS));
+    view = { cell: c, x: (W - c * COLS) / 2, y: top + Math.max(0, (bottom - top - c * ROWS) / 2) };
   }
 
   // ── disegno ───────────────────────────────────────
@@ -454,14 +441,63 @@
   const px = x => view.x + (x + 0.5) * view.cell;
   const py = y => view.y + (y + 0.5) * view.cell;
 
+  const hash = (x, y, k) => { let h = (x * 374761393 + y * 668265263 + k * 974634211) | 0; h = (h ^ (h >> 13)) * 1274126177; return ((h ^ (h >> 16)) >>> 0) / 4294967295; };
+  function drawGarden() {
+    const g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, COL.bg); g.addColorStop(1, COL.bg2);
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    // colline di siepe in fondo
+    ctx.fillStyle = COL.hill;
+    for (const [fx, fy, fr] of [[0.08, 1.02, 0.34], [0.42, 1.08, 0.4], [0.78, 1.03, 0.36], [1.02, 1.1, 0.3]]) {
+      ctx.beginPath(); ctx.ellipse(W * fx, H * fy, W * fr, H * 0.22, 0, 0, Math.PI * 2); ctx.fill();
+    }
+    // alberi ai lati (il labirinto copre il centro)
+    for (const [fx, fy, sc] of [[0.06, 0.3, 1], [0.13, 0.62, 0.8], [0.94, 0.28, 1], [0.87, 0.6, 0.8], [0.04, 0.82, 0.7], [0.96, 0.84, 0.7]]) {
+      const x = W * fx, y = H * fy, r = Math.min(W, H) * 0.055 * sc;
+      ctx.fillStyle = COL.trunk; ctx.fillRect(x - r * 0.12, y, r * 0.24, r * 1.1);
+      ctx.fillStyle = COL.tree;
+      for (const [ox, oy, orr] of [[0, -0.4, 1], [-0.7, 0.05, 0.72], [0.7, 0.05, 0.72]]) {
+        ctx.beginPath(); ctx.arc(x + ox * r, y + oy * r, r * orr, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+    // fiori e sassolini sparsi, deterministici
+    let seed = 987654321;
+    const rnd = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; };
+    for (let i = 0; i < 110; i++) {
+      const x = rnd() * W, y = rnd() * H, sx = rnd() * W, sy = rnd() * H;
+      if (!(x > view.x - 14 && x < view.x + view.cell * COLS + 14 && y > view.y - 14 && y < view.y + view.cell * ROWS + 14)) {
+        ctx.fillStyle = i % 3 ? COL.flower1 : COL.flower2;
+        ctx.beginPath(); ctx.arc(x, y, 2.4, 0, Math.PI * 2); ctx.fill();
+      }
+      if (!(sx > view.x - 14 && sx < view.x + view.cell * COLS + 14 && sy > view.y - 14 && sy < view.y + view.cell * ROWS + 14)) {
+        ctx.fillStyle = COL.stone;
+        ctx.beginPath(); ctx.ellipse(sx, sy, 4, 2.6, 0, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+  }
   function drawMaze(flash) {
     const c = view.cell, fw = c * COLS, fh = c * ROWS;
     const rad = Math.max(10, c * 0.7);
+    ctx.save();
+    ctx.shadowColor = 'rgba(20,40,24,.35)'; ctx.shadowBlur = 24; ctx.shadowOffsetY = 8;
     rr(view.x, view.y, fw, fh, rad);
-    ctx.fillStyle = flash ? COL.door : COL.wall; ctx.fill();
+    ctx.fillStyle = flash ? COL.wallLeaf : COL.wall; ctx.fill();
+    ctx.restore();
     ctx.save();
     rr(view.x, view.y, fw, fh, rad); ctx.clip();
-    // corridoi: linee spesse con estremità arrotondate fra le caselle aperte vicine
+    // fogliame della siepe: macchie deterministiche sulle caselle muro
+    ctx.fillStyle = COL.wallLeaf;
+    for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
+      if (grid[y][x] !== '#') continue;
+      for (let k = 0; k < 3; k++) {
+        ctx.globalAlpha = 0.35 + hash(x, y, k) * 0.4;
+        ctx.beginPath();
+        ctx.arc(px(x) + (hash(x, y, k + 3) - 0.5) * c * 0.8, py(y) + (hash(x, y, k + 6) - 0.5) * c * 0.8, c * (0.1 + hash(x, y, k + 9) * 0.13), 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    ctx.globalAlpha = 1;
+    // corridoi di ghiaia crema: linee spesse con estremità arrotondate
     ctx.strokeStyle = COL.floor; ctx.lineWidth = c * 0.74; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     ctx.beginPath();
     for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
@@ -473,13 +509,16 @@
     }
     ctx.stroke();
     ctx.restore();
-    // porta della tana
+    // cornice in terracotta
+    rr(view.x, view.y, fw, fh, rad);
+    ctx.strokeStyle = '#c65a33'; ctx.lineWidth = Math.max(2, c * 0.09); ctx.stroke();
+    // porta della tana (legno)
     ctx.fillStyle = COL.door;
     ctx.fillRect(px(DOOR.x) - c * 0.42, py(DOOR.y) - c * 0.07, c * 0.84, c * 0.14);
     // semi e stelle
     ctx.fillStyle = COL.seed;
     for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
-      if (grid[y][x] === '.') { ctx.beginPath(); ctx.arc(px(x), py(y), Math.max(1.6, c * 0.1), 0, Math.PI * 2); ctx.fill(); }
+      if (grid[y][x] === '.') { ctx.beginPath(); ctx.arc(px(x), py(y), Math.max(1.8, c * 0.11), 0, Math.PI * 2); ctx.fill(); }
     }
     const pulse = reducedMotion ? 1 : 1 + Math.sin(time * 6) * 0.1;
     for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) if (grid[y][x] === 'o') star(px(x), py(y), c * 0.36 * pulse, COL.star);
@@ -540,7 +579,7 @@
     ctx.fill();
     // piedini
     const step = Math.sin(time * 14 + g.i) > 0 ? 1 : 0;
-    ctx.fillStyle = COL.bg;
+    ctx.fillStyle = COL.floor;
     ctx.fillRect(x - r * 0.12, y + r * (0.6 + 0.1 * step), r * 0.24, r * 0.4);
     if (dizzy) {
       // occhi a spirale e bocca a zig-zag
@@ -561,7 +600,7 @@
   function draw() {
     layout();
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.fillStyle = COL.bg; ctx.fillRect(0, 0, W, H);
+    drawGarden();
     if (!grid) { loadLevel(1); resetActors(); }
     const flash = !reducedMotion && state === 'clear' && Math.sin(time * 18) > 0;
     drawMaze(flash);
@@ -584,12 +623,11 @@
     ctx.globalAlpha = 1;
     if (state === 'ready') message(level === 1 && lives === 3 && score === 0 ? 'Ready!' : 'Round ' + level);
     if (state === 'clear') message('Round clear!');
-    hud();
-    if (view.pad) drawPad();
+    syncHud();
   }
   function pill(x, y, text, big) {
     const w = ctx.measureText(text).width + (big ? 32 : 16), h = big ? 44 : 24;
-    rr(x - w / 2, y - h / 2, w, h, h / 2);
+    rr(x - w / 2, y - h / 2, w, h, 8);
     ctx.fillStyle = COL.pill; ctx.fill();
     ctx.strokeStyle = COL.pillBorder; ctx.lineWidth = 1; ctx.stroke();
     ctx.fillStyle = COL.text; ctx.fillText(text, x, y + 1);
@@ -600,53 +638,34 @@
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     pill(px(GEM.x), py(GEM.y), text, true);
   }
-  function hud() {
-    const hx = SAFE.l + HEAD_X, cy = SAFE.t + HEAD_Y + BTN_H / 2;
-    ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
-    ctx.font = '800 18px system-ui, sans-serif'; ctx.fillStyle = COL.text;
-    const s = String(score);
-    const lifeR = 6;
-    if (view.side) {
-      ctx.fillText(s, hx, cy - 8);
-      for (let i = 0; i < lives - (state === 'dying' ? 0 : 0); i++) drawMuncher(hx + lifeR + i * 16, cy + 18, lifeR, [1, 0], 1, 1);
-      ctx.font = '700 13px system-ui, sans-serif'; ctx.fillStyle = COL.muted;
-      ctx.fillText('Round ' + level, hx, cy + 40);
-      return;
-    }
-    ctx.fillText(s, hx, cy);
-    let x = hx + ctx.measureText(s).width + 14;
-    for (let i = 0; i < lives; i++) { drawMuncher(x + lifeR, cy, lifeR, [1, 0], 1, 1); x += 16; }
-    ctx.font = '700 13px system-ui, sans-serif'; ctx.fillStyle = COL.muted;
-    const end = W - SAFE.r - HEAD_X - BTN_W - 12;
-    const lt = end - (x + 8) > 70 ? 'Round ' + level : 'R' + level;
-    ctx.fillText(lt, x + 8, cy);
+  let hudCache = '';
+  function syncHud() {
+    const inGame = state !== 'menu';
+    hudMode.classList.toggle('hidden', !inGame);
+    scoreEl.classList.toggle('hidden', !inGame);
+    if (!inGame) return;
+    const key = score + '|' + lives + '|' + level + '|' + speedLv + '|' + seedsLeft;
+    if (key === hudCache) return;
+    hudCache = key;
+    sbScore.textContent = String(score);
+    sbLives.innerHTML = '<i></i>'.repeat(Math.max(0, Math.min(lives, 6)));
+    hudModeName.textContent = 'Round ' + level;
+    hudModeSub.textContent = SPEEDS[speedLv] + ' · ' + seedsLeft + ' seeds left';
   }
 
-  // ── croce direzionale (solo touch) ────────────────
-  let padId = null, padDir = null;
-  function drawPad() {
-    const p = view.pad;
-    disc(p.x, p.y, p.r, COL.padBorder);
-    disc(p.x, p.y, p.r - 1.5, COL.padBg);
-    for (const d of DIRS) {
-      const on = padDir && same(padDir, d);
-      const ax = p.x + d[0] * p.r * 0.62, ay = p.y + d[1] * p.r * 0.62;
-      if (on) { ctx.globalAlpha = 0.22; disc(ax, ay, p.r * 0.36, COL.hero); ctx.globalAlpha = 1; }
-      const s = p.r * 0.17;
-      ctx.fillStyle = on ? COL.hero : COL.padArrow;
-      ctx.beginPath();
-      ctx.moveTo(ax + d[0] * s, ay + d[1] * s);
-      ctx.lineTo(ax - d[0] * s * 0.6 + d[1] * s, ay - d[1] * s * 0.6 + d[0] * s);
-      ctx.lineTo(ax - d[0] * s * 0.6 - d[1] * s, ay - d[1] * s * 0.6 - d[0] * s);
-      ctx.closePath(); ctx.fill();
-    }
-    disc(p.x, p.y, p.r * 0.14, COL.padBorder);
-  }
-  function padAt(x, y) {
-    const p = view.pad;
-    const dx = x - p.x, dy = y - p.y, d = Math.hypot(dx, dy);
-    if (d < p.r * 0.16) return padDir;
-    return Math.abs(dx) > Math.abs(dy) ? [Math.sign(dx), 0] : [0, Math.sign(dy)];
+  // ── joystick flottante (solo touch): compare sotto il dito, ghost a riposo ──
+  let stickId = null, stickOrigin = null;
+  function stickVisible() { return touchMode && state !== 'menu' && state !== 'over'; }
+  function parkStick() {
+    if (!stickEl) return;
+    stickId = null; stickOrigin = null;
+    stickEl.classList.remove('active');
+    stickKnob.style.transform = 'translate(-50%,-50%)';
+    if (stickVisible()) {
+      stickEl.classList.remove('hidden');
+      stickEl.style.left = (SAFE.l + 82) + 'px';
+      stickEl.style.top = (H - SAFE.b - 92) + 'px';
+    } else stickEl.classList.add('hidden');
   }
 
   // ── input ─────────────────────────────────────────
@@ -661,18 +680,25 @@
     audio();
     if (e.pointerType === 'touch' && !touchMode) { touchMode = true; layout(); }
     try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* ignora */ }
-    const p = view.pad;
-    if (p && Math.hypot(e.clientX - p.x, e.clientY - p.y) < p.r * 1.25) {
-      padId = e.pointerId; padDir = padAt(e.clientX, e.clientY);
-      if (padDir) steer(padDir);
+    if (e.pointerType === 'touch' && stickVisible()) {
+      stickId = e.pointerId;
+      stickOrigin = { x: clamp(e.clientX, 60, W - 60), y: clamp(e.clientY, 60, H - 60) };
+      stickEl.classList.remove('hidden');
+      stickEl.classList.add('active');
+      stickEl.style.left = stickOrigin.x + 'px';
+      stickEl.style.top = stickOrigin.y + 'px';
+      stickKnob.style.transform = 'translate(-50%,-50%)';
       return;
     }
     swipe = { id: e.pointerId, x: e.clientX, y: e.clientY };
   });
   canvas.addEventListener('pointermove', e => {
-    if (e.pointerId === padId) {
-      const d = padAt(e.clientX, e.clientY);
-      if (d && (!padDir || !same(d, padDir))) { padDir = d; steer(d); }
+    if (e.pointerId === stickId && stickOrigin) {
+      const dx = e.clientX - stickOrigin.x, dy = e.clientY - stickOrigin.y;
+      const d = Math.hypot(dx, dy), max = 34;
+      const k = d > max ? max / d : 1;
+      stickKnob.style.transform = 'translate(calc(-50% + ' + (dx * k) + 'px), calc(-50% + ' + (dy * k) + 'px))';
+      if (d > 16) steer(Math.abs(dx) > Math.abs(dy) ? [Math.sign(dx), 0] : [0, Math.sign(dy)]);
       return;
     }
     if (swipe && swipe.id === e.pointerId) {
@@ -684,7 +710,7 @@
     }
   });
   const up = e => {
-    if (e.pointerId === padId) { padId = null; padDir = null; }
+    if (e.pointerId === stickId) parkStick();
     if (swipe && swipe.id === e.pointerId) swipe = null;
   };
   canvas.addEventListener('pointerup', up);
@@ -699,6 +725,7 @@
     const onButton = e.target && e.target.tagName === 'BUTTON';
     if (e.code === 'KeyM' && !e.repeat) { setSound(!soundOn); return; }
     if ((e.code === 'Escape' || e.code === 'KeyP') && !e.repeat) {
+      if (e.code === 'Escape' && fsElement()) return; // Esc esce dal fullscreen, niente pausa
       e.preventDefault();
       if (state === 'paused') resume(); else pause();
       return;
@@ -752,12 +779,13 @@
   }
   function openMenu() {
     state = 'menu';
-    padId = null; padDir = null;
+    hudCache = '';
     overlay.classList.add('hidden');
     startEl.classList.remove('hidden');
     startEl.scrollTop = 0;
     loadLevel(1); resetActors();
     paintSpeed();
+    parkStick(); syncHud();
   }
   function showActions(title, text, primary, onPrimary, secondary, onSecondary) {
     ovTitle.textContent = title;
@@ -770,12 +798,12 @@
     overlay.classList.remove('hidden');
     setTimeout(() => { if (!overlay.classList.contains('hidden')) ovPrimary.focus({ preventScroll: true }); }, 30);
   }
-  function hideOverlay() { overlay.classList.add('hidden'); startEl.classList.add('hidden'); }
+  function hideOverlay() { overlay.classList.add('hidden'); startEl.classList.add('hidden'); hudCache = ''; parkStick(); }
   function pause() {
     if (state !== 'playing' && state !== 'ready' && state !== 'dying' && state !== 'clear') return;
     resumeTo = state;
     state = 'paused';
-    padId = null; padDir = null; swipe = null;
+    swipe = null; parkStick();
     announce('Paused. Score ' + score + ', round ' + level + '.');
     showActions('Paused', 'Score ' + score + ' · Round ' + level + ' · ' + lives + (lives === 1 ? ' life' : ' lives'), 'Resume', resume, 'Main menu', openMenu);
   }
@@ -795,13 +823,37 @@
   press($('btn-play'), startGame);
   press(ovPrimary, () => { if (performance.now() - ovShownAt < 700) return; ovActions.primary && ovActions.primary(); });
   press(ovSecondary, () => ovActions.secondary && ovActions.secondary());
+  // ── fullscreen: pulsante rosso dentro il gioco, anche in menu ──
+  // Safari iPhone non ha il fullscreen degli elementi: pulsante nascosto.
+  // Se la richiesta viene rifiutata (iframe senza allowfullscreen) si nasconde.
+  function fsElement() { return document.fullscreenElement || document.webkitFullscreenElement || null; }
+  function fsSupported() {
+    const el = document.documentElement;
+    return !!((document.fullscreenEnabled || document.webkitFullscreenEnabled) &&
+              (el.requestFullscreen || el.webkitRequestFullscreen));
+  }
+  function syncFs() { btnFs.setAttribute('aria-label', fsElement() ? 'Exit fullscreen' : 'Enter fullscreen'); }
+  if (!fsSupported()) btnFs.classList.add('hidden');
+  document.addEventListener('fullscreenchange', syncFs);
+  document.addEventListener('webkitfullscreenchange', syncFs);
+  press(btnFs, () => {
+    try {
+      let pr;
+      if (fsElement()) pr = document.exitFullscreen ? document.exitFullscreen() : document.webkitExitFullscreen();
+      else {
+        const el = document.documentElement;
+        pr = el.requestFullscreen ? el.requestFullscreen() : el.webkitRequestFullscreen();
+      }
+      if (pr && pr.catch) pr.catch(() => btnFs.classList.add('hidden'));
+    } catch (err) { btnFs.classList.add('hidden'); }
+  });
   press(btnPause, () => { if (state === 'paused') resume(); else pause(); });
   press(btnSound, () => setSound(!soundOn));
-  for (const b of [btnPause, btnSound]) b.addEventListener('pointerdown', e => e.stopPropagation());
+  for (const b of [btnPause, btnSound, btnFs]) b.addEventListener('pointerdown', e => e.stopPropagation());
 
   document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
   window.addEventListener('resize', resize);
-  window.addEventListener('blur', () => { padId = null; padDir = null; pause(); });
+  window.addEventListener('blur', () => { parkStick(); pause(); });
 
   // ── ciclo ─────────────────────────────────────────
   let last = performance.now();

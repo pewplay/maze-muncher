@@ -1,16 +1,16 @@
 {
   "$schema": "https://raw.githubusercontent.com/pewplay/pewplay/main/schema/game.schema.json",
   "title": "Maze Muncher",
-  "description": "Munch every seed in the maze, dodge four prowlers and grab a star to chase them back to their den. Free maze game in your browser.",
-  "about": "Maze Muncher is an original maze chase from PewPlay. You are the Muncher, a round green critter with a big appetite, and every corridor is lined with seeds. Clear them all to finish the round, while four prowlers roam the maze looking for you.\n\nEach prowler has its own habit: Plum follows you everywhere, Cobalt tries to get ahead of you, Moss keeps its distance when you come close, and Cocoa wanders where it likes. Grab one of the gold stars and the prowlers get dizzy for a few seconds: catch them for growing bonus points and send them back to their den. A blue gem appears twice a round for extra score.\n\nThere are three mazes, and every new round is a little faster. Pick Relaxed, Normal or Fast before you start, play with the keyboard, swipes or the on-screen pad, and try to beat your best score. You get an extra life every 10,000 points.",
-  "howToPlay": "Steer the Muncher through the maze and eat every seed to clear the round. Avoid the four prowlers: if one touches you, you lose a life. Eat a gold star to make them dizzy for a few seconds and catch them for bonus points. You can choose the next turn before you reach a corner, and the side tunnels take you to the other edge of the maze. The game ends when all your lives are gone. Press Esc or P to pause; a screen reader announces stars, catches, lives and the final score.",
+  "description": "Munch every seed in the hedge maze, dodge four prowlers and grab a gold star to chase them back to their den. Free maze game in your browser.",
+  "about": "Maze Muncher is an original maze chase from PewPlay. You are the Muncher, a round green critter with a big appetite, and every cream gravel corridor of the hedge garden is lined with seeds. Clear them all to finish the round, while four prowlers roam the maze looking for you.\n\nEach prowler has its own habit: Plum follows you everywhere, Cobalt tries to get ahead of you, Moss keeps its distance when you come close, and Cocoa wanders where it likes. Grab one of the gold stars and the prowlers get dizzy for a few seconds: catch them for growing bonus points and send them back to their den. A blue gem appears twice a round for extra score.\n\nThere are three mazes, and every new round is a little faster. Pick Relaxed, Normal or Fast before you start, play with the keyboard, or on touch press and drag anywhere and a floating joystick steers the Muncher, and try to beat your best score. You get an extra life every 10,000 points.",
+  "howToPlay": "Steer the Muncher through the maze and eat every seed to clear the round. Avoid the four prowlers: if one touches you, you lose a life. Eat a gold star to make them dizzy for a few seconds and catch them for bonus points. You can choose the next turn before you reach a corner, and the side tunnels take you to the other edge of the maze. The game ends when all your lives are gone. On touch, press and drag anywhere: a floating joystick appears under your finger and steers the Muncher (a quick swipe works too). The red button at the top right is fullscreen. Press Esc or P to pause (in fullscreen, Esc leaves fullscreen first); a screen reader announces stars, catches, lives and the final score.",
   "controls": [
     {
       "input": "Arrow keys / W A S D",
       "action": "Steer the Muncher"
     },
     {
-      "input": "On-screen pad",
+      "input": "Floating joystick (press and drag)",
       "action": "Steer on phones and tablets"
     },
     {
@@ -18,8 +18,12 @@
       "action": "Steer on touch screens"
     },
     {
+      "input": "Red button (top right)",
+      "action": "Fullscreen on or off"
+    },
+    {
       "input": "Esc / P",
-      "action": "Pause"
+      "action": "Pause (Esc leaves fullscreen first)"
     },
     {
       "input": "M",
@@ -40,7 +44,7 @@
     },
     {
       "question": "Can I play Maze Muncher on my phone?",
-      "answer": "Yes. On phones and tablets an on-screen direction pad appears under the maze, or beside it when you hold the phone sideways. You can also swipe."
+      "answer": "Yes. On phones and tablets press and drag anywhere on the maze: a small floating joystick appears under your finger and steers the Muncher, and a quick swipe works too. The red button at the top right switches fullscreen on and off."
     },
     {
       "question": "What does the speed setting change?",
