@@ -3,19 +3,39 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0a0a0f">
+  <meta name="theme-color" content="#f3ead2">
   <title>Maze Muncher</title>
   <script src="ui/pewplay-theme.js"></script>
   <link rel="stylesheet" href="ui/pewplay-ui.css">
   <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="ui/pewplay-estetica.css">
 </head>
 <body>
   <main id="app">
     <canvas id="game" role="img" aria-label="Maze Muncher maze: steer the green Muncher through the corridors, eat every seed and avoid the four prowlers"></canvas>
     <p id="announcer" class="sr-only" aria-live="polite"></p>
 
+    <div id="hud-mode" class="hidden">
+      <div class="mode-name" id="hud-mode-name">Round 1</div>
+      <div class="mode-sub" id="hud-mode-sub">Normal · eat every seed</div>
+    </div>
+
+    <div id="scoreboard" class="hidden" aria-live="off">
+      <div class="sb-main">
+        <div class="sb-label">Score</div>
+        <div class="sb-score" id="sb-score">0</div>
+      </div>
+      <div class="sb-lives">
+        <div class="sb-label">Lives</div>
+        <div class="sb-dots" id="sb-lives" aria-hidden="true"></div>
+      </div>
+    </div>
+
+    <div id="stick" class="hidden" aria-hidden="true"><div id="stick-knob"></div></div>
+
     <div class="topbar">
+      <button id="btn-fullscreen" class="pp-iconbtn" type="button" aria-label="Enter fullscreen">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
       <button id="btn-pause" class="pp-iconbtn" type="button" aria-label="Pause">
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg>
       </button>
@@ -27,17 +47,17 @@
     <section id="start" class="pp-start" aria-labelledby="start-title">
       <div class="pp-start-inner">
         <header class="pp-start-head">
-          <svg class="pp-icon" viewBox="0 0 52 52" aria-hidden="true"><rect width="52" height="52" rx="14" fill="#e6e2fa"/><path d="M7 31h38" stroke="#ffffff" stroke-width="15" stroke-linecap="round"/><circle cx="29" cy="31" r="2.2" fill="#5b55a0"/><circle cx="35" cy="31" r="2.2" fill="#5b55a0"/><circle cx="16" cy="31" r="9" fill="#0f9e84"/><ellipse cx="21" cy="33" rx="2.2" ry="2.8" fill="#0b3b33"/><circle cx="13" cy="28" r="2.6" fill="#fff"/><circle cx="19" cy="28" r="2.6" fill="#fff"/><circle cx="14" cy="28" r="1.2" fill="#161622"/><circle cx="20" cy="28" r="1.2" fill="#161622"/><path d="M38 39v-9a5.5 5.5 0 0 1 11 0v9z" fill="#7c4ddb"/><path d="M38.6 27l.8-4.4 3 2.6zM48.4 27l-.8-4.4-3 2.6z" fill="#7c4ddb"/><circle cx="41.5" cy="30" r="1.8" fill="#fff"/><circle cx="45.5" cy="30" r="1.8" fill="#fff"/><path d="M14 14h24" stroke="#ffffff" stroke-width="7" stroke-linecap="round"/></svg>
+          <svg class="pp-icon" viewBox="0 0 52 52" aria-hidden="true"><rect width="52" height="52" rx="14" fill="#2e6b3e"/><path d="M7 31h38" stroke="#f7efdb" stroke-width="15" stroke-linecap="round"/><circle cx="29" cy="31" r="2.2" fill="#b07a2a"/><circle cx="35" cy="31" r="2.2" fill="#b07a2a"/><circle cx="16" cy="31" r="9" fill="#0f9e84"/><ellipse cx="21" cy="33" rx="2.2" ry="2.8" fill="#0b3b33"/><circle cx="13" cy="28" r="2.6" fill="#fff"/><circle cx="19" cy="28" r="2.6" fill="#fff"/><circle cx="14" cy="28" r="1.2" fill="#161622"/><circle cx="20" cy="28" r="1.2" fill="#161622"/><path d="M38 39v-9a5.5 5.5 0 0 1 11 0v9z" fill="#7c4ddb"/><path d="M38.6 27l.8-4.4 3 2.6zM48.4 27l-.8-4.4-3 2.6z" fill="#7c4ddb"/><circle cx="41.5" cy="30" r="1.8" fill="#fff"/><circle cx="45.5" cy="30" r="1.8" fill="#fff"/><path d="M14 14h24" stroke="#f7efdb" stroke-width="7" stroke-linecap="round"/></svg>
           <div>
             <h1 id="start-title" class="pp-start-title">Maze Muncher</h1>
-            <p class="pp-start-lead">Munch every seed in the maze, dodge the four prowlers and grab a star to turn the chase around.</p>
+            <p class="pp-start-lead">Munch every seed in the hedge maze, dodge the four prowlers and grab a gold star to turn the chase around. On touch, press and drag anywhere — a floating joystick steers the Muncher; the red button top-right is fullscreen.</p>
           </div>
         </header>
         <div class="pp-modes">
           <article class="pp-mode">
-            <svg class="pp-mode-art" viewBox="0 0 160 90" aria-hidden="true"><rect x="6" y="6" width="148" height="78" rx="12" fill="#e6e2fa"/><path d="M20 22h120M20 68h120M20 22v46M140 22v46M80 22v14M50 45h60" stroke="#ffffff" stroke-width="12" stroke-linecap="round" fill="none"/><g fill="#5b55a0"><circle cx="58" cy="22" r="2.2"/><circle cx="70" cy="22" r="2.2"/><circle cx="94" cy="22" r="2.2"/><circle cx="106" cy="22" r="2.2"/><circle cx="20" cy="40" r="2.2"/><circle cx="20" cy="52" r="2.2"/><circle cx="62" cy="68" r="2.2"/><circle cx="74" cy="68" r="2.2"/><circle cx="86" cy="68" r="2.2"/></g><path d="M140 64l2 4.5 5 .5-3.8 3.3 1.1 4.9-4.3-2.6-4.3 2.6 1.1-4.9-3.8-3.3 5-.5z" fill="#d18f00"/><circle cx="38" cy="22" r="8" fill="#0f9e84"/><ellipse cx="43" cy="24" rx="2.6" ry="2" fill="#0b3b33"/><circle cx="36" cy="19" r="2.4" fill="#fff"/><circle cx="41" cy="19" r="2.4" fill="#fff"/><circle cx="37" cy="19" r="1.1" fill="#161622"/><circle cx="42" cy="19" r="1.1" fill="#161622"/><path d="M114 76v-9a6 6 0 0 1 12 0v9z" fill="#2f6fe0"/><path d="M115 64l1-4 3 3zM125 64l-1-4-3 3z" fill="#2f6fe0"/><path d="M92 52v-9a6 6 0 0 1 12 0v9z" fill="#7c4ddb"/><path d="M93 40l1-4 3 3zM103 40l-1-4-3 3z" fill="#7c4ddb"/></svg>
+            <svg class="pp-mode-art" viewBox="0 0 160 90" aria-hidden="true"><rect x="6" y="6" width="148" height="78" rx="12" fill="#2e6b3e"/><path d="M20 22h120M20 68h120M20 22v46M140 22v46M80 22v14M50 45h60" stroke="#f7efdb" stroke-width="12" stroke-linecap="round" fill="none"/><g fill="#b07a2a"><circle cx="58" cy="22" r="2.2"/><circle cx="70" cy="22" r="2.2"/><circle cx="94" cy="22" r="2.2"/><circle cx="106" cy="22" r="2.2"/><circle cx="20" cy="40" r="2.2"/><circle cx="20" cy="52" r="2.2"/><circle cx="62" cy="68" r="2.2"/><circle cx="74" cy="68" r="2.2"/><circle cx="86" cy="68" r="2.2"/></g><path d="M140 64l2 4.5 5 .5-3.8 3.3 1.1 4.9-4.3-2.6-4.3 2.6 1.1-4.9-3.8-3.3 5-.5z" fill="#d18f00"/><circle cx="38" cy="22" r="8" fill="#0f9e84"/><ellipse cx="43" cy="24" rx="2.6" ry="2" fill="#0b3b33"/><circle cx="36" cy="19" r="2.4" fill="#fff"/><circle cx="41" cy="19" r="2.4" fill="#fff"/><circle cx="37" cy="19" r="1.1" fill="#161622"/><circle cx="42" cy="19" r="1.1" fill="#161622"/><path d="M114 76v-9a6 6 0 0 1 12 0v9z" fill="#2f6fe0"/><path d="M115 64l1-4 3 3zM125 64l-1-4-3 3z" fill="#2f6fe0"/><path d="M92 52v-9a6 6 0 0 1 12 0v9z" fill="#7c4ddb"/><path d="M93 40l1-4 3 3zM103 40l-1-4-3 3z" fill="#7c4ddb"/></svg>
             <h2 class="pp-mode-title">Play</h2>
-            <p class="pp-mode-text">Three mazes that get faster every round. Pick the speed of the prowlers.</p>
+            <p class="pp-mode-text">Three hedge mazes that get faster every round, with a blue gem twice a round and an extra life every 10,000 points. Pick the speed of the prowlers.</p>
             <div class="pp-seg" role="group" aria-label="Speed">
               <button class="seg-btn" type="button" data-level="0">Relaxed</button>
               <button class="seg-btn" type="button" data-level="1">Normal</button>
@@ -53,7 +73,7 @@
     <div id="overlay" class="pp-overlay hidden">
       <div class="pp-panel" role="dialog" aria-modal="true" aria-labelledby="ov-name">
         <div class="pp-head">
-          <svg class="pp-icon" viewBox="0 0 52 52" aria-hidden="true"><rect width="52" height="52" rx="14" fill="#e6e2fa"/><path d="M7 31h38" stroke="#ffffff" stroke-width="15" stroke-linecap="round"/><circle cx="29" cy="31" r="2.2" fill="#5b55a0"/><circle cx="35" cy="31" r="2.2" fill="#5b55a0"/><circle cx="16" cy="31" r="9" fill="#0f9e84"/><ellipse cx="21" cy="33" rx="2.2" ry="2.8" fill="#0b3b33"/><circle cx="13" cy="28" r="2.6" fill="#fff"/><circle cx="19" cy="28" r="2.6" fill="#fff"/><circle cx="14" cy="28" r="1.2" fill="#161622"/><circle cx="20" cy="28" r="1.2" fill="#161622"/><path d="M38 39v-9a5.5 5.5 0 0 1 11 0v9z" fill="#7c4ddb"/><path d="M38.6 27l.8-4.4 3 2.6zM48.4 27l-.8-4.4-3 2.6z" fill="#7c4ddb"/><circle cx="41.5" cy="30" r="1.8" fill="#fff"/><circle cx="45.5" cy="30" r="1.8" fill="#fff"/><path d="M14 14h24" stroke="#ffffff" stroke-width="7" stroke-linecap="round"/></svg>
+          <svg class="pp-icon" viewBox="0 0 52 52" aria-hidden="true"><rect width="52" height="52" rx="14" fill="#2e6b3e"/><path d="M7 31h38" stroke="#f7efdb" stroke-width="15" stroke-linecap="round"/><circle cx="29" cy="31" r="2.2" fill="#b07a2a"/><circle cx="35" cy="31" r="2.2" fill="#b07a2a"/><circle cx="16" cy="31" r="9" fill="#0f9e84"/><ellipse cx="21" cy="33" rx="2.2" ry="2.8" fill="#0b3b33"/><circle cx="13" cy="28" r="2.6" fill="#fff"/><circle cx="19" cy="28" r="2.6" fill="#fff"/><circle cx="14" cy="28" r="1.2" fill="#161622"/><circle cx="20" cy="28" r="1.2" fill="#161622"/><path d="M38 39v-9a5.5 5.5 0 0 1 11 0v9z" fill="#7c4ddb"/><path d="M38.6 27l.8-4.4 3 2.6zM48.4 27l-.8-4.4-3 2.6z" fill="#7c4ddb"/><circle cx="41.5" cy="30" r="1.8" fill="#fff"/><circle cx="45.5" cy="30" r="1.8" fill="#fff"/><path d="M14 14h24" stroke="#f7efdb" stroke-width="7" stroke-linecap="round"/></svg>
           <div id="ov-title" class="pp-eyebrow"></div>
           <h1 id="ov-name" class="pp-title">Maze Muncher</h1>
         </div>
@@ -67,6 +87,5 @@
   </main>
 
   <script src="game.js"></script>
-  <script src="ui/pewplay-estetica.js"></script>
 </body>
 </html>
