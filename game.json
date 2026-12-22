@@ -1,9 +1,10 @@
 {
   "$schema": "https://raw.githubusercontent.com/pewplay/pewplay/main/schema/game.schema.json",
   "title": "Maze Muncher",
-  "description": "Munch every seed in the hedge maze, dodge four prowlers and grab a gold star to chase them back to their den. Free maze game in your browser.",
+  "seoTitle": "Maze Muncher: Free Retro Maze Chase Game Online",
+  "description": "Maze Muncher is a free browser maze chase: eat every seed, dodge four prowlers and grab a gold star to send them running back to their den.",
   "about": "Maze Muncher is an original maze chase from PewPlay. You are the Muncher, a round green critter with a big appetite, and every cream gravel corridor of the hedge garden is lined with seeds. Clear them all to finish the round, while four prowlers roam the maze looking for you.\n\nEach prowler has its own habit: Plum follows you everywhere, Cobalt tries to get ahead of you, Moss keeps its distance when you come close, and Cocoa wanders where it likes. Grab one of the gold stars and the prowlers get dizzy for a few seconds: catch them for growing bonus points and send them back to their den. A blue gem appears twice a round for extra score.\n\nThere are three mazes, and every new round is a little faster. Pick Relaxed, Normal or Fast before you start, play with the keyboard, or on touch press and drag anywhere and a floating joystick steers the Muncher, and try to beat your best score. You get an extra life every 10,000 points.",
-  "howToPlay": "Steer the Muncher through the maze and eat every seed to clear the round. Avoid the four prowlers: if one touches you, you lose a life. Eat a gold star to make them dizzy for a few seconds and catch them for bonus points. You can choose the next turn before you reach a corner, and the side tunnels take you to the other edge of the maze. The game ends when all your lives are gone. On touch, press and drag anywhere: a floating joystick appears under your finger and steers the Muncher (a quick swipe works too). The red button at the top right is fullscreen. Press Esc or P to pause (in fullscreen, Esc leaves fullscreen first); a screen reader announces stars, catches, lives and the final score.",
+  "howToPlay": "In Maze Muncher, your goal is to eat every seed in the maze while escaping four prowlers. Steer with the arrow keys or W A S D, or press and drag on touch screens to use a floating joystick. You can choose a turn before reaching a corner, and side tunnels lead to the opposite edge.\n\nA prowler's touch costs a life. Gold stars make prowlers dizzy for a few seconds, so you can catch them for growing bonuses. A blue gem appears twice a round for extra points. Clearing all seeds finishes the round, and each new round is faster. You start with three lives, gain one every 10,000 points and lose the game when none remain. Choose Relaxed, Normal or Fast.",
   "controls": [
     {
       "input": "Arrow keys / W A S D",
@@ -39,12 +40,20 @@
   ],
   "faq": [
     {
+      "question": "How do you play Maze Muncher?",
+      "answer": "Guide the Muncher through the hedge maze, clear all the seeds and avoid the four prowlers. Grab a gold star when they are close to turn the chase around."
+    },
+    {
+      "question": "How do the prowlers behave in Maze Muncher?",
+      "answer": "Plum follows you everywhere, Cobalt tries to get ahead of you, Moss keeps its distance when you come close and Cocoa wanders wherever it likes."
+    },
+    {
       "question": "Is Maze Muncher free to play?",
       "answer": "Yes. Maze Muncher is completely free and runs in your browser, with no download or sign-up."
     },
     {
       "question": "Can I play Maze Muncher on my phone?",
-      "answer": "Yes. On phones and tablets press and drag anywhere on the maze: a small floating joystick appears under your finger and steers the Muncher, and a quick swipe works too. The red button at the top right switches fullscreen on and off."
+      "answer": "Yes. On phones and tablets press and drag anywhere on the maze: a small floating joystick appears under your finger and steers the Muncher, and a quick swipe works too."
     },
     {
       "question": "What does the speed setting change?",
